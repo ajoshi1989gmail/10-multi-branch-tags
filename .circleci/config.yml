@@ -1,0 +1,29 @@
+version: 2.1
+jobs:
+  build:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - checkout
+      - run: echo "build"
+  release:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - run: echo "release triggered by tag"
+workflows:
+  branch-and-tag-filtered:
+    jobs:
+      - build:
+          filters:
+            branches:
+              only: /.*/
+            tags:
+              only: /.*/
+      - release:
+          requires: [build]
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v.*/
